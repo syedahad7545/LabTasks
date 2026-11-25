@@ -32,77 +32,6 @@ ostream& operator<<(ostream& out, const Request& r) {
 }
 
 template <typename T>
-class BST {
-    struct Node {
-        T data;
-        Node* left;
-        Node* right;
-
-        Node(T d) {
-            data = d;
-            left = nullptr;
-            right = nullptr;
-        }
-    };
-
-    Node* root;
-
-    bool insert(Node*& node, T data) {
-        if (node == nullptr) {
-            node = new Node(data);
-            return true;
-        }
-        if (data < node->data) {
-            return insert(node->left, data);
-        }
-        if (data > node->data) {
-            return insert(node->right, data);
-        }
-        return false;
-    }
-
-    int height(Node* node) {
-        if (node == nullptr) {
-            return 0;
-        }
-        int l = height(node->left);
-        int r = height(node->right);
-        return 1 + (l > r ? l : r);
-    }
-
-    void clear(Node*& node) {
-        if (node == nullptr) {
-            return;
-        }
-        clear(node->left);
-        clear(node->right);
-        delete node;
-        node = nullptr;
-    }
-
-public:
-    BST() {
-        root = nullptr;
-    }
-
-    ~BST() {
-        clear();
-    }
-
-    bool insert(T data) {
-        return insert(root, data);
-    }
-
-    int height() {
-        return height(root);
-    }
-
-    void clear() {
-        clear(root);
-    }
-};
-
-template <typename T>
 class AVLTree {
     struct Node {
         T data;
@@ -123,7 +52,6 @@ class AVLTree {
     int rrCount;
     int lrCount;
     int rlCount;
-    bool showMessages;
 
     int getHeight(Node* node) {
         if (node == nullptr) {
@@ -169,16 +97,12 @@ class AVLTree {
 
         if (balance == 2) {
             if (getBalanceFactor(node->left) >= 0) {
-                if (showMessages) {
-                    cout << "Imbalance at request " << node->data.key() << ": LL case, right rotation performed." << endl;
-                }
+                cout << "Imbalance at request " << node->data.key() << ": LL case, right rotation performed." << endl;
                 llCount++;
                 rotateRight(node);
                 return;
             }
-            if (showMessages) {
-                cout << "Imbalance at request " << node->data.key() << ": LR case, left-right rotation performed." << endl;
-            }
+            cout << "Imbalance at request " << node->data.key() << ": LR case, left-right rotation performed." << endl;
             lrCount++;
             rotateLeft(node->left);
             rotateRight(node);
@@ -187,16 +111,12 @@ class AVLTree {
 
         if (balance == -2) {
             if (getBalanceFactor(node->right) <= 0) {
-                if (showMessages) {
-                    cout << "Imbalance at request " << node->data.key() << ": RR case, left rotation performed." << endl;
-                }
+                cout << "Imbalance at request " << node->data.key() << ": RR case, left rotation performed." << endl;
                 rrCount++;
                 rotateLeft(node);
                 return;
             }
-            if (showMessages) {
-                cout << "Imbalance at request " << node->data.key() << ": RL case, right-left rotation performed." << endl;
-            }
+            cout << "Imbalance at request " << node->data.key() << ": RL case, right-left rotation performed." << endl;
             rlCount++;
             rotateRight(node->right);
             rotateLeft(node);
@@ -394,7 +314,6 @@ class AVLTree {
 public:
     AVLTree() {
         root = nullptr;
-        showMessages = true;
         resetCounters();
     }
 
@@ -420,10 +339,6 @@ public:
 
     int depthOf(T data) {
         return depthOf(root, data, 1);
-    }
-
-    void setShowMessages(bool show) {
-        showMessages = show;
     }
 
     T* findMin() {
@@ -513,8 +428,7 @@ int main() {
         cout << "9.  Total Request Count" << endl;
         cout << "10. Rotation Statistics" << endl;
         cout << "11. Balance Check" << endl;
-        cout << "12. Stress Test" << endl;
-        cout << "13. Clear Log" << endl;
+        cout << "12. Clear Log" << endl;
         cout << "0.  Exit" << endl;
         choice = readInt("Enter choice: ");
 
@@ -582,21 +496,6 @@ int main() {
                 cout << "The log is not height-balanced." << endl;
             }
         } else if (choice == 12) {
-            AVLTree<Request>* avl = new AVLTree<Request>();
-            BST<Request>* bst = new BST<Request>();
-            avl->setShowMessages(false);
-            cout << "Inserting requests 2001 to 2015 into a plain BST and an AVL tree..." << endl;
-            for (int id = 2001; id <= 2015; id++) {
-                avl->insert(Request(id, "/test", 100));
-                bst->insert(Request(id, "/test", 100));
-            }
-            cout << "Plain BST height: " << bst->height() << endl;
-            cout << "AVL tree height: " << avl->height() << endl;
-            avl->printRotationStats();
-            delete avl;
-            delete bst;
-            cout << "Temporary trees deleted." << endl;
-        } else if (choice == 13) {
             log.clear();
             cout << "All requests deleted." << endl;
         } else if (choice != 0) {
